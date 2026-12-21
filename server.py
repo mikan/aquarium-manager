@@ -24,6 +24,7 @@ BASE = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("AQUARIUM_DB", BASE / "aquarium.db"))
 SEED_PATH = BASE / "seed.json"
 INDEX_PATH = BASE / "static" / "index.html"
+FAVICON_PATH = BASE / "static" / "favicon.ico"
 PASSWORD = os.environ.get("AQUARIUM_PASSWORD", "")
 
 SCHEMA = """
@@ -195,6 +196,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = self.path.split("?", 1)[0]
         try:
+            if method == "GET" and path == "/favicon.ico":
+                if not FAVICON_PATH.exists():
+                    self.send_json({"error": "not found"}, 404)
+                    return
+                body = FAVICON_PATH.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/x-icon")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if method == "GET" and path in ("/", "/index.html"):
                 body = INDEX_PATH.read_bytes()
                 self.send_response(200)
