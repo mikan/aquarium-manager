@@ -1,0 +1,17 @@
+[Unit]
+Description=Aquarium Manager
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aquarium-manager
+ExecStart=/usr/bin/python3 /opt/aquarium-manager/server.py
+Environment=HOST=127.0.0.1
+Environment=PORT=8080
+Environment=AQUARIUM_PASSWORD=change-me
+Restart=on-failure
+# DB ファイルへの書き込み権限があるユーザーに合わせてください
+# User=www-data
+
+[Install]
+WantedBy=multi-user.target
